@@ -6,6 +6,7 @@ function App() {
   const [category, setCategory] = useState("all");
   const [searchText, setSearchText] = useState("");
   const [sortOption, setSortOption] = useState("default");
+  const [cart, setCart] = useState([]);
 
   const products = [
     {
@@ -86,11 +87,35 @@ function App() {
     return 0;
   });
 
+  const cartItemCount = cart.reduce((total, item) => {
+    return total + item.quantity;
+  }, 0);
+
+  const cartTotalPrice = cart.reduce((total, item) => {
+    return total + item.price * item.quantity;
+  }, 0);
+  
   function clearFilters() {
     setSearchText("");
     setBudget("");
     setCategory("all");
     setSortOption("default");
+  }
+
+  function addToCart(product) {
+    const existingProduct = cart.find((item) => item.id === product.id);
+
+    if (existingProduct) {
+      const updatedCart = cart.map((item) => 
+        item.id === product.id
+          ? { ...item, quantity: item.quantity + 1 }
+          : item
+      );
+      
+      setCart(updatedCart);
+    } else {
+      setCart([...cart, {...product, quantity: 1}]);
+    }
   }
 
   return (
@@ -99,6 +124,13 @@ function App() {
         <h1>Smart Product Finder</h1>
         <p>Find products by search, category, budget and sorting options.</p>
       </header>
+
+      <div className="debug-box">
+        <p>Search text: {searchText}</p>
+        <p>Budget: {budget}</p>
+        <p>Category: {category}</p>
+        <p>Sort option: {sortOption}</p>
+      </div>
 
       <section className="filters">
         <input
@@ -144,6 +176,19 @@ function App() {
         <strong>{sortedProducts.length}</strong> products found
       </div>
 
+      <section className="cart-summary">
+        <h2>Cart Summary</h2>
+
+
+        <p>
+          Total items: <strong>{cartItemCount}</strong>
+        </p>
+
+
+        <p>
+          Total price: <strong>{cartTotalPrice} TL</strong>
+        </p>
+      </section>
       <section className="product-list">
         {sortedProducts.length > 0 ? (
           sortedProducts.map((product) => (
@@ -166,7 +211,10 @@ function App() {
                 )}
               </div>
 
-              <button disabled={product.stock === 0}>
+              <button
+                disabled={product.stock === 0}
+                onClick={() => addToCart(product)}
+                >
                 {product.stock > 0 ? "Add to cart" : "Unavailable"}
               </button>
             </article>
